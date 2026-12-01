@@ -508,7 +508,7 @@ def build_page_3() -> str:
     <tr><th style="width:23%;">Role</th><th style="width:27%;">Staff Account Example</th><th>Allowed Actions &amp; Restrictions</th></tr>
   </thead>
   <tbody>
-    <tr><td><strong>Owner / Manager</strong></td><td>Kasun Perera<br/><span style="color:#64748b;">owner@rxguardlk.com</span></td><td>Full access: financials, Day Close, PO &amp; supplier policy approvals, staff role changes, settings, POS, and reports.</td></tr>
+    <tr><td><strong>Owner / Manager</strong></td><td>Imashi Illangakon<br/><span style="color:#64748b;">owner@rxguardlk.com</span></td><td>Full access: financials, Day Close, PO &amp; supplier policy approvals, staff role changes, settings, POS, and reports.</td></tr>
     <tr><td><strong>Superintendent Pharmacist</strong></td><td>Dr. Nimali Fernando<br/><span style="color:#64748b;">superintendent@rxguardlk.com</span></td><td>Clinical oversight, prescription verification, Drug Register review &amp; amendments, recalls, disposal, and Day Close.</td></tr>
     <tr><td><strong>Pharmacist</strong></td><td>Sanduni Silva<br/><span style="color:#64748b;">pharmacist@rxguardlk.com</span></td><td>Counter POS, prescription sign-off, batch recalls, customer refunds, fridge excursion disposition, and Drug Register amendments.</td></tr>
     <tr><td><strong>Pharmacy Assistant</strong></td><td>Dilshan Jayasinghe<br/><span style="color:#64748b;">cashier@rxguardlk.com</span></td><td>OTC counter billing, barcode lookup, and invoice intake. <strong>Blocked</strong> from approving RX medicines, refunds, recalls, settings, or Day Close.</td></tr>
@@ -1102,7 +1102,7 @@ def build_page_14() -> str:
     <tr><th>Role</th><th>Staff Name</th><th>Login Email</th><th>Default Password</th></tr>
   </thead>
   <tbody>
-    <tr><td><strong>Owner / Manager</strong></td><td>Kasun Perera</td><td><code>owner@rxguardlk.com</code></td><td><code>RxGuard2026!</code></td></tr>
+    <tr><td><strong>Owner / Manager</strong></td><td>Imashi Illangakon</td><td><code>owner@rxguardlk.com</code></td><td><code>RxGuard2026!</code></td></tr>
     <tr><td><strong>Superintendent Pharmacist</strong></td><td>Dr. Nimali Fernando</td><td><code>superintendent@rxguardlk.com</code></td><td><code>RxGuard2026!</code></td></tr>
     <tr><td><strong>Pharmacist</strong></td><td>Sanduni Silva</td><td><code>pharmacist@rxguardlk.com</code></td><td><code>RxGuard2026!</code></td></tr>
     <tr><td><strong>Pharmacy Assistant</strong></td><td>Dilshan Jayasinghe</td><td><code>cashier@rxguardlk.com</code></td><td><code>RxGuard2026!</code></td></tr>
