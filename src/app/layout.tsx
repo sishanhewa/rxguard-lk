@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RxGuard LK — Smart Pharmacy POS & Connectivity",
+  title: "RxGuard LK — Smart Pharmacy Management & Connectivity Platform",
   description:
     "Smart pharmacy billing, FEFO batch inventory, expiry returns, cold-chain monitoring, compliance drug register, and management analytics.",
+  icons: {
+    icon: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({

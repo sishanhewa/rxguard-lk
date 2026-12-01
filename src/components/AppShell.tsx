@@ -7,7 +7,6 @@ import {
   Menu,
   X,
   LogOut,
-  Plus,
   LayoutDashboard,
   ShoppingCart,
   Boxes,
@@ -125,13 +124,20 @@ export function AppShell({ profile, outlet, children }: AppShellProps) {
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0b7b79] text-white">
-              <Plus className="h-5 w-5 stroke-[3]" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-white/20">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/rxguard-mark.png"
+                alt="RxGuard LK"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
-              <div className="text-sm font-bold leading-tight tracking-tight">RxGuard LK</div>
+              <div className="text-sm font-extrabold leading-tight tracking-tight">
+                RxGuard <span className="text-teal-300 font-bold text-xs">LK</span>
+              </div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-200/80">
-                Smart Pharmacy POS
+                Smart Pharmacy Platform
               </div>
             </div>
           </Link>
