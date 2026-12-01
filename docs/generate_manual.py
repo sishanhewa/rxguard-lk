@@ -10,15 +10,20 @@ HTML_PATH = os.path.join(BASE_DIR, "RxGuard_LK_User_Operations_Manual.html")
 PDF_PATH = os.path.join(BASE_DIR, "RxGuard_LK_User_Operations_Manual.pdf")
 
 
-def img_uri(filename: str) -> str:
-    path = os.path.join(ASSETS, filename)
+def img_uri(filename: str, directory: str = ASSETS) -> str:
+    path = os.path.join(directory, filename)
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("ascii")
-    return f"data:image/png;base64,{b64}"
+    ext = "jpeg" if path.lower().endswith((".jpg", ".jpeg")) else "png"
+    return f"data:image/{ext};base64,{b64}"
 
 
+BRAND_DIR = "/Users/sishanhewapathirana/.gemini/antigravity/scratch/rxguard-lk/public/brand"
 LOGO_URI = img_uri("cinec_logo.png")
+RX_MARK_URI = img_uri("rxguard-mark.png", BRAND_DIR)
+IMG_LOGIN = img_uri("screen_login.png")
 IMG_DASH = img_uri("screen_dashboard.png")
+IMG_SCAN = img_uri("screen_scan.png")
 IMG_POS = img_uri("screen_pos.png")
 IMG_TEMP = img_uri("screen_temperature.png")
 IMG_STOCK = img_uri("screen_stocks.png")
@@ -27,7 +32,7 @@ TOC_ITEMS = [
     ("1. System Overview & Full A-to-Z Pharmacy Day", 2),
     ("2. Staff Accounts, Roles & Signing In", 3),
     ("3. Morning Opening Checklist & Priority Alerts", 4),
-    ("4. How New Stock Is Added (Orders, Invoices & Goods Receipt)", 5),
+    ("4. How New Stock Is Added (Browser OCR, AI Parse & 1-Click Stock)", 5),
     ("5. How Stock Is Managed (FEFO, Batches & Adjustments)", 6),
     ("6. Counter POS Billing — Step 1: Scanning & Adding Medicines", 7),
     ("7. Counter POS Billing — Steps 2 & 3: Prescriptions, Payment & Receipts", 8),
@@ -112,10 +117,24 @@ body {
   color: #102d4c;
 }
 /* Cover Page */
+.cover-top-logos {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
 .cover-logo {
   height: 48px;
   width: auto;
-  margin-bottom: 20px;
+}
+.cover-rx-logo {
+  height: 44px;
+  width: auto;
+}
+.logo-divider {
+  width: 1px;
+  height: 36px;
+  background: #cbd5e1;
 }
 .cover-title {
   font-size: 25pt;
@@ -339,13 +358,17 @@ def build_cover_page() -> str:
     return f"""
 <section class="page">
   <div class="page-body">
-    <img src="{LOGO_URI}" alt="CINEC Campus Sri Lanka" class="cover-logo" />
+    <div class="cover-top-logos">
+      <img src="{LOGO_URI}" alt="CINEC Campus Sri Lanka" class="cover-logo" />
+      <div class="logo-divider"></div>
+      <img src="{RX_MARK_URI}" alt="RxGuard LK" class="cover-rx-logo" />
+    </div>
     <h1 class="cover-title">RxGuard LK<br/>User Operations &amp; Workflow Manual</h1>
     <div class="cover-subtitle">Smart Pharmacy Management, POS &amp; Clinical Compliance Guide</div>
     <div class="cover-meta">
       <div><strong>Institution:</strong> CINEC Campus, Malabe, Sri Lanka (Group 06 Project)</div>
       <div><strong>Target pharmacy:</strong> Negombo Central Pharmacy (Currency: LKR · Timezone: Asia/Colombo)</div>
-      <div><strong>Document purpose:</strong> Non-technical step-by-step user guide with UI wireframes, rules, and notations · 29 November 2026</div>
+      <div><strong>Live portal:</strong> https://rxguard-lk.vercel.app · <strong>Updated:</strong> 1 December 2026</div>
     </div>
     <hr class="cover-rule" />
     <h2 class="toc-heading">Contents</h2>
@@ -390,8 +413,8 @@ def build_page_2() -> str:
   <line x1="422" y1="36" x2="444" y2="36" stroke="#0b7b79" stroke-width="2" marker-end="url(#arr)"/>
 
   <rect x="446" y="10" width="224" height="52" rx="7" fill="#eef7f6" stroke="#0b7b79" stroke-width="1.3"/>
-  <text x="558" y="30" text-anchor="middle" fill="#102d4c" font-size="9.5" font-weight="700">D. Receive Stock (PO → Invoice → GRN)</text>
-  <text x="558" y="45" text-anchor="middle" fill="#475569" font-size="8">3-way match posts verified batches only</text>
+  <text x="558" y="30" text-anchor="middle" fill="#102d4c" font-size="9.5" font-weight="700">D. Receive Stock (OCR / PO → Stock)</text>
+  <text x="558" y="45" text-anchor="middle" fill="#475569" font-size="8">1-click OCR post or 3-way GRN match</text>
 
   <!-- Connector down -->
   <path d="M 558 62 L 558 82 L 67 82 L 67 98" fill="none" stroke="#0b7b79" stroke-width="2" marker-end="url(#arr)"/>
@@ -455,51 +478,13 @@ def build_page_2() -> str:
 
 
 def build_page_3() -> str:
-    login_wireframe = """
-<svg viewBox="0 0 660 155" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
-  <rect x="4" y="4" width="652" height="147" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <!-- Left dark panel -->
-  <rect x="4" y="4" width="245" height="147" rx="8" fill="#102d4c"/>
-  <rect x="235" y="4" width="14" height="147" fill="#102d4c"/>
-  <rect x="4" y="4" width="6" height="147" fill="#0b7b79"/>
-  <rect x="22" y="20" width="22" height="22" rx="5" fill="#0b7b79"/>
-  <text x="33" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">+</text>
-  <text x="52" y="30" fill="#fff" font-size="11" font-weight="800">RxGuard LK</text>
-  <text x="52" y="41" fill="#99f6e4" font-size="7">PHARMACY POS &amp; COMPLIANCE</text>
-  <rect x="22" y="58" width="206" height="22" rx="4" fill="#1e3a5f"/>
-  <text x="30" y="72" fill="#e2e8f0" font-size="7.5">✓ FEFO Batch Protection Active</text>
-  <rect x="22" y="85" width="206" height="22" rx="4" fill="#1e3a5f"/>
-  <text x="30" y="99" fill="#e2e8f0" font-size="7.5">✓ SLMC / NMRA Prescription Checks</text>
-  <rect x="22" y="112" width="206" height="22" rx="4" fill="#1e3a5f"/>
-  <text x="30" y="126" fill="#e2e8f0" font-size="7.5">✓ 2–8 °C Cold-Chain Safety Locks</text>
-
-  <!-- Right sign in form -->
-  <text x="275" y="27" fill="#102d4c" font-size="11.5" font-weight="800">Sign in to your account</text>
-  <text x="275" y="39" fill="#64748b" font-size="7.5">Branch: Negombo Central Pharmacy (NEG-01)</text>
-  <rect x="275" y="47" width="350" height="18" rx="4" fill="#f1f5f9"/>
-  <rect x="277" y="49" width="172" height="14" rx="3" fill="#ffffff"/>
-  <text x="363" y="59" text-anchor="middle" fill="#102d4c" font-size="7.5" font-weight="700">Sign in</text>
-  <text x="537" y="59" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="700">Create account</text>
-
-  <text x="275" y="76" fill="#334155" font-size="7.5" font-weight="700">Staff email</text>
-  <rect x="275" y="80" width="350" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="283" y="92" fill="#64748b" font-size="7.5">pharmacist@rxguardlk.com</text>
-
-  <text x="275" y="108" fill="#334155" font-size="7.5" font-weight="700">Password</text>
-  <rect x="275" y="112" width="350" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="283" y="124" fill="#64748b" font-size="7.5">••••••••••••</text>
-
-  <rect x="275" y="135" width="350" height="13" rx="4" fill="#0b7b79"/>
-  <text x="450" y="144" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="700">Sign in → Redirects to Dashboard</text>
-</svg>
-"""
     body = f"""
 <h2 class="sec-title">2. Staff Accounts, Roles &amp; Signing In</h2>
-<p>Every staff member signs in with an individual email and password at <strong>/login</strong>. Shared logins are not used so the pharmacy always knows which pharmacist approved a prescription, adjusted a stock count, or closed the cash drawer.</p>
+<p>Every staff member signs in with an individual email and password at <strong>/login</strong> (<strong>https://rxguard-lk.vercel.app/login</strong>). Shared logins are not used so the pharmacy always knows which pharmacist approved a prescription, adjusted a stock count, or closed the cash drawer.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>UI Wireframe 1 — Staff Sign-In Portal (/login)</span><span>Individual Authentication</span></div>
-  {login_wireframe}
+  <div class="figure-title"><span>Live Screen 1 — RxGuard LK Staff Sign-In Portal (/login)</span><span>Individual Authentication</span></div>
+  <img src="{IMG_LOGIN}" alt="RxGuard LK Login Screen" class="screenshot-img" style="max-height:74mm;" />
 </div>
 
 <h3 class="sub-title">Staff Roles &amp; What Each Role Can Do</h3>
@@ -559,7 +544,7 @@ def build_page_4() -> str:
 <p>Every morning after signing in, staff start on the <strong>Dashboard</strong> to view daily revenue, gross profit, inventory value, and urgent alerts. Before the counter can complete its first sale, the pharmacy completes the <strong>Opening Checklist</strong>.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>Live Screen 1 — RxGuard LK Dashboard (/dashboard)</span><span>Today at a Glance</span></div>
+  <div class="figure-title"><span>Live Screen 2 — RxGuard LK Dashboard (/dashboard)</span><span>Today at a Glance</span></div>
   <img src="{IMG_DASH}" alt="RxGuard Dashboard" class="screenshot-img" />
 </div>
 
@@ -583,65 +568,49 @@ def build_page_4() -> str:
 
 
 def build_page_5() -> str:
-    stock_in_wireframe = """
-<svg viewBox="0 0 660 155" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
-  <!-- Top Flow Strip -->
-  <rect x="6" y="6" width="118" height="30" rx="5" fill="#eef7f6" stroke="#0b7b79"/><text x="65" y="24" text-anchor="middle" fill="#102d4c" font-size="8" font-weight="700">1. Demand Forecast</text>
-  <text x="131" y="24" fill="#0b7b79" font-size="11" font-weight="800">→</text>
-  <rect x="142" y="6" width="118" height="30" rx="5" fill="#eef7f6" stroke="#0b7b79"/><text x="201" y="24" text-anchor="middle" fill="#102d4c" font-size="8" font-weight="700">2. Approve PO</text>
-  <text x="267" y="24" fill="#0b7b79" font-size="11" font-weight="800">→</text>
-  <rect x="278" y="6" width="122" height="30" rx="5" fill="#eef7f6" stroke="#0b7b79"/><text x="339" y="24" text-anchor="middle" fill="#102d4c" font-size="8" font-weight="700">3. Scan Invoice (OCR)</text>
-  <text x="407" y="24" fill="#0b7b79" font-size="11" font-weight="800">→</text>
-  <rect x="418" y="6" width="114" height="30" rx="5" fill="#0b7b79"/><text x="475" y="24" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="700">4. 3-Way Match</text>
-  <text x="539" y="24" fill="#0b7b79" font-size="11" font-weight="800">→</text>
-  <rect x="550" y="6" width="104" height="30" rx="5" fill="#102d4c"/><text x="602" y="24" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="700">5. Post GRN Stock</text>
+    flow_strip = """
+<svg viewBox="0 0 660 44" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;margin-bottom:6px;">
+  <rect x="4" y="4" width="142" height="34" rx="5" fill="#eef7f6" stroke="#0b7b79"/>
+  <text x="75" y="18" text-anchor="middle" fill="#102d4c" font-size="7.8" font-weight="700">1. Upload Invoice / PO</text>
+  <text x="75" y="30" text-anchor="middle" fill="#475569" font-size="6.8">PDF text or Photo OCR</text>
+  <text x="153" y="25" fill="#0b7b79" font-size="11" font-weight="800">→</text>
 
-  <!-- Bottom Wireframe: GRN Posting Split -->
-  <rect x="6" y="46" width="648" height="103" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="16" y="62" fill="#102d4c" font-size="8.5" font-weight="800">Goods Receipt / Stock Posting Preview (GRN-0042 · Invoice INV-A102)</text>
-  <line x1="16" y1="68" x2="642" y2="68" stroke="#e2e8f0"/>
-  <text x="16" y="80" fill="#64748b" font-size="7.5" font-weight="700">Medicine / Batch</text>
-  <text x="235" y="80" fill="#64748b" font-size="7.5" font-weight="700">Qty</text>
-  <text x="305" y="80" fill="#64748b" font-size="7.5" font-weight="700">Unit Cost</text>
-  <text x="395" y="80" fill="#64748b" font-size="7.5" font-weight="700">Posting Decision</text>
+  <rect x="164" y="4" width="150" height="34" rx="5" fill="#eef7f6" stroke="#0b7b79"/>
+  <text x="239" y="18" text-anchor="middle" fill="#102d4c" font-size="7.8" font-weight="700">2. AI Parse &amp; Match</text>
+  <text x="239" y="30" text-anchor="middle" fill="#475569" font-size="6.8">Gemini → Groq → Local</text>
+  <text x="321" y="25" fill="#0b7b79" font-size="11" font-weight="800">→</text>
 
-  <text x="16" y="99" fill="#102d4c" font-size="8" font-weight="700">Paracetamol 500 mg / P251</text>
-  <text x="235" y="99" fill="#102d4c" font-size="8">90</text>
-  <text x="305" y="99" fill="#102d4c" font-size="8">LKR 150</text>
-  <rect x="395" y="89" width="68" height="14" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/><text x="429" y="99" text-anchor="middle" fill="#047857" font-size="7" font-weight="700">ACCEPTED</text>
-  <text x="472" y="99" fill="#047857" font-size="7.5">→ Added to sellable shelf stock</text>
+  <rect x="332" y="4" width="154" height="34" rx="5" fill="#0b7b79"/>
+  <text x="409" y="18" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="700">3A. Fast 1-Click Stock</text>
+  <text x="409" y="30" text-anchor="middle" fill="#e2f5f4" font-size="6.8">Auto-add NEW CATALOG + post</text>
+  <text x="493" y="25" fill="#0b7b79" font-size="11" font-weight="800">/</text>
 
-  <text x="16" y="121" fill="#102d4c" font-size="8" font-weight="700">Amoxicillin 250 mg / A322</text>
-  <text x="235" y="121" fill="#102d4c" font-size="8">46</text>
-  <text x="305" y="121" fill="#102d4c" font-size="8">LKR 300</text>
-  <rect x="395" y="111" width="96" height="14" rx="7" fill="#fffbeb" stroke="#fde68a"/><text x="443" y="121" text-anchor="middle" fill="#b45309" font-size="7" font-weight="700">HOLD until verified</text>
-  <text x="498" y="121" fill="#b45309" font-size="7.5">→ Not posted until matched</text>
-
-  <rect x="496" y="131" width="146" height="14" rx="4" fill="#0b7b79"/>
-  <text x="569" y="141" text-anchor="middle" fill="#ffffff" font-size="7.2" font-weight="700">Post Verified Lines to Stock</text>
+  <rect x="502" y="4" width="154" height="34" rx="5" fill="#102d4c"/>
+  <text x="579" y="18" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="700">3B. 3-Way Match GRN</text>
+  <text x="579" y="30" text-anchor="middle" fill="#cbd5e1" font-size="6.8">Verify All → Post GRN</text>
 </svg>
 """
     body = f"""
-<h2 class="sec-title">4. How New Stock Is Added (Orders, Invoices &amp; Goods Receipt)</h2>
-<p>New medicines never appear on the shelf silently. Stock enters the pharmacy through a controlled 5-step receiving pipeline so quantities, batch codes, expiry dates, and supplier prices are verified first.</p>
+<h2 class="sec-title">4. How New Stock Is Added (Browser OCR, AI Parse &amp; 1-Click Stock)</h2>
+<p>New medicines enter stock cleanly through an automatic browser reader and AI parser—supporting both <strong>Fast 1-Click Stocking</strong> for trusted deliveries and full <strong>3-Way PO Review</strong> for audited distributor shipments.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>UI Wireframe 3 — Reorder to Stock Posting Pipeline (/suppliers → /invoices)</span><span>3-Way Match</span></div>
-  {stock_in_wireframe}
+  <div class="figure-title"><span>Live Screen 3 — Browser OCR &amp; AI Invoice Scanner (/invoices/scan)</span><span>Gemini / Groq / Local</span></div>
+  {flow_strip}
+  <img src="{IMG_SCAN}" alt="Invoice OCR Scanner Screen" class="screenshot-img" style="max-height:68mm;" />
 </div>
 
-<h3 class="sub-title">Step-by-Step: How Stock Is Ordered and Received</h3>
+<h3 class="sub-title">Two Ways to Put Received Medicines Into Stock</h3>
 <ol>
-  <li><strong>Check Reorder Suggestions (<code>/suppliers/purchase-orders</code>):</strong> The system calculates how much to order using average daily sales, distributor delivery lead time, and safety stock, then lets you click <strong>Generate Draft PO</strong>.</li>
-  <li><strong>Manager Approves the PO (<code>/suppliers/po-review</code>):</strong> A draft PO stays advisory until a manager clicks <strong>Approve Purchase Order</strong>.</li>
-  <li><strong>Upload Supplier Invoice (<code>/invoices/scan</code>):</strong> When boxes arrive, upload the invoice PDF or photo and enter the supplier invoice number. <em>If the same invoice number from that supplier already exists, the system rejects the duplicate immediately.</em></li>
-  <li><strong>Verify OCR &amp; Physical Count (<code>/invoices/ocr</code>):</strong> Staff compare extracted product names, batch numbers, quantities, costs, and expiry dates against the physical boxes and click <strong>Verify Match</strong> on each confirmed line.</li>
-  <li><strong>Post Goods Receipt / GRN (<code>/invoices/grn</code>):</strong> Clicking <strong>Post Verified Lines to Stock</strong> adds <em>only</em> <span class="badge b-green">MATCHED</span> lines to sellable batch stock and creates a permanent <code>goods_receipt</code> entry in the movement ledger. Any unmatched line stays on <span class="badge b-yellow">HOLD until verified</span>.</li>
+  <li><strong>Upload or Scan Invoice (<code>/invoices/scan</code>):</strong> Select any supplier PDF or invoice photo (even scanned images). Digital PDFs extract directly in the browser, while photos are upscaled and read by built-in browser OCR, then structured via <strong>Gemini AI</strong> (with automatic <strong>Groq</strong> and <strong>Local Parser</strong> fallback).</li>
+  <li><strong>Add Unlisted Medicines Inline:</strong> If an invoice includes a medicine not yet in the pharmacy catalog, it appears as <span class="badge b-yellow">NEW CATALOG</span> with editable <em>New Catalog Name</em>, suggested <em>Retail LKR (+25%)</em>, <em>OTC/RX/Ctrl</em>, and <em>Room/Fridge</em> settings—auto-created as you save.</li>
+  <li><strong>Path A — Fast 1-Click Intake:</strong> Click <strong>Approve &amp; Post Straight to Stock</strong> to verify the invoice, auto-create any new catalog items, and post all batches straight to POS shelf stock in one action.</li>
+  <li><strong>Path B — Formal 3-Way Match:</strong> Click Draft / <strong>Save for 3-Way Match Review Instead</strong> after approving a Draft PO (<code>/suppliers/purchase-orders</code> → <code>/suppliers/po-review</code>), then open <strong>OCR Review</strong> (<code>/invoices/ocr</code>) to use side-by-side preview + <strong>Verify All</strong>, and finish in <strong>Goods Receipt</strong> (<code>/invoices/grn</code>).</li>
 </ol>
 
 <div class="callout callout-rule">
-  <span class="callout-label">Condition — Why Unverified Lines Stay Blocked</span>
-  If an item on a supplier invoice has a wrong batch code, missing NMRA registration, or short quantity, it is held separately and <strong>never</strong> increments POS shelf stock until verified.
+  <span class="callout-label">Duplicate &amp; Unverified Safety Lock</span>
+  Duplicate invoice numbers for the same supplier are rejected immediately, and on formal 3-way match reviews any line held back stays out of POS stock until staff mark it <span class="badge b-green">MATCHED</span>.
 </div>
 """
     return wrap_page(5, "4. How New Stock Is Added", body)
@@ -678,7 +647,7 @@ def build_page_6() -> str:
 <p>Instead of tracking only a single total number per medicine, RxGuard LK tracks <strong>every individual batch</strong> with its own cost price, supplier, expiry date, return cutoff date, storage location, and safety status.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>Live Screen 2 — Batch-Level Stock Inventory (/stocks)</span><span>FEFO &amp; Status Filters</span></div>
+  <div class="figure-title"><span>Live Screen 4 — Batch-Level Stock Inventory (/stocks)</span><span>FEFO, New Medicine &amp; 0-Stock View</span></div>
   <img src="{IMG_STOCK}" alt="Stock Inventory Screen" class="screenshot-img" />
 </div>
 
@@ -689,6 +658,7 @@ def build_page_6() -> str:
 
 <h3 class="sub-title">Rules That Protect Inventory Accuracy</h3>
 <ul>
+  <li><strong>Add Medicine &amp; 0-Stock Tracking:</strong> Use <strong>+ New medicine</strong> on <code>/stocks</code> to register a new catalog item (optionally with an initial shelf batch), or toggle <em>Catalog items with 0 stock</em> to review registered items awaiting replenishment.</li>
   <li><strong>FEFO (First Expiry, First Out):</strong> Among all eligible batches (<span class="badge b-green">GREEN</span>, <span class="badge b-yellow">YELLOW</span>, <span class="badge b-red">RED</span>), POS automatically picks the batch that expires earliest so stock does not sit on the shelf and go to waste.</li>
   <li><strong>No Silent Edits:</strong> You cannot simply type over a stock number. Any manual correction on <code>/stocks/batch</code> requires a written reason and permanently appends an adjustment line to the movement ledger.</li>
   <li><strong>No Negative Stock &amp; Concurrent Safety:</strong> If two cashiers attempt to sell the last remaining unit at the exact same moment, the system locks the batch row so only the first sale succeeds and the second sees an insufficient-stock notice.</li>
@@ -703,7 +673,7 @@ def build_page_7() -> str:
 <p>The <strong>POS Counter</strong> (<code>/pos</code>) uses a guided <strong>3-step flow</strong>: <em>1. Add Items → 2. Prescription (when needed) → 3. Payment &amp; Receipt</em>. Cashiers never have to pick batch numbers manually.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>Live Screen 3 — Guided POS Counter Step 1 (/pos)</span><span>Search, FEFO Auto-Pick &amp; Live Bill</span></div>
+  <div class="figure-title"><span>Live Screen 5 — Guided POS Counter Step 1 (/pos)</span><span>Search, FEFO Auto-Pick &amp; Live Bill</span></div>
   <img src="{IMG_POS}" alt="POS Counter Screen" class="screenshot-img" />
 </div>
 
@@ -946,7 +916,7 @@ def build_page_11() -> str:
 <p>Vaccines, insulins, and cold-chain biologics must remain between <strong>2 °C and 8 °C</strong>. The <strong>Cold-Chain</strong> module monitors Room 01 (<code>15–30 °C</code>), Fridge 01, and Fridge 02 continuously and requires two daily staff confirmations.</p>
 
 <div class="figure-box">
-  <div class="figure-title"><span>Live Screen 4 — Cold-Chain Readings &amp; Threshold Chart (/temperature)</span><span>8.0 °C Upper Band</span></div>
+  <div class="figure-title"><span>Live Screen 6 — Cold-Chain Readings &amp; Threshold Chart (/temperature)</span><span>8.0 °C Upper Band</span></div>
   <img src="{IMG_TEMP}" alt="Temperature Screen" class="screenshot-img" />
 </div>
 
@@ -1096,7 +1066,7 @@ def build_page_14() -> str:
   </tbody>
 </table>
 
-<h3 class="sub-title">Staff Sign-In Reference (Negombo Central Pharmacy · http://localhost:3005)</h3>
+<h3 class="sub-title">Staff Sign-In Reference (Negombo Central Pharmacy · https://rxguard-lk.vercel.app)</h3>
 <table class="doc-table">
   <thead>
     <tr><th>Role</th><th>Staff Name</th><th>Login Email</th><th>Default Password</th></tr>
