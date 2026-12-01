@@ -6,8 +6,9 @@ export const metadata: Metadata = {
   description:
     "Smart pharmacy billing, FEFO batch inventory, expiry returns, cold-chain monitoring, compliance drug register, and management analytics.",
   icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
+    icon: [{ url: "/brand/rxguard-mark.png?v=2", type: "image/png" }],
+    shortcut: "/brand/rxguard-mark.png?v=2",
+    apple: "/brand/rxguard-mark.png?v=2",
   },
 };
 
